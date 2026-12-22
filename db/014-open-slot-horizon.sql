@@ -105,9 +105,12 @@ begin
 end; $fn$;
 
 -- 3. Grants: authenticated only, as db/011 does for the template functions.
-revoke execute on function public.add_template_slot(text,text,integer,text,text,text,text,smallint,date,date) from public;
+--    Supabase's default privileges grant EXECUTE on every new public function to anon
+--    directly, so revoking from PUBLIC alone leaves anon able to call it (found in the
+--    rolled-back rehearsal on live, 2026-12-21). Revoke from anon explicitly too.
+revoke execute on function public.add_template_slot(text,text,integer,text,text,text,text,smallint,date,date) from public, anon;
 grant  execute on function public.add_template_slot(text,text,integer,text,text,text,text,smallint,date,date) to authenticated;
-revoke execute on function public.top_up_visits(text,date,date) from public;
+revoke execute on function public.top_up_visits(text,date,date) from public, anon;
 grant  execute on function public.top_up_visits(text,date,date) to authenticated;
 
 commit;
